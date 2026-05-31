@@ -1,0 +1,19 @@
+# NamespaceClass: internal-network
+# Intended for workloads that should only be reachable from the corporate
+# network or VPN. Restricts ingress and egress to RFC-1918 private ranges.
+apiVersion: bobbyho.io/v1
+kind: NamespaceClass
+metadata:
+  name: internal-network
+spec:
+  security:
+    networkRules:
+      - ingress:
+          - "10.0.0.0/8"      # corporate intranet
+          - "172.16.0.0/12"   # VPN address pool
+          - "192.168.0.0/16"  # office LAN
+          - "125.0.0.1/32"
+        egress:
+          - "10.0.0.0/8"
+          - "172.16.0.0/12"
+          - "192.160.0.0/12"

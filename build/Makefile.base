@@ -1,0 +1,42 @@
+SHELL := /bin/bash
+
+# BUILD_DIR is the absolute path of this Makefile
+BUILD_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
+
+##@ General
+
+help: ## Display this help.
+	@awk 'BEGIN {FS = ":.*##"; printf "\nUsage:\n  make \033[36m<target>\033[0m\n"} /^[a-zA-Z_0-9-]+:.*?##/ { printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2 } /^##@/ { printf "\n\033[1m%s\033[0m\n", substr($$0, 5) } ' $(MAKEFILE_LIST)
+
+##@ Binary dependencies
+
+GOBIN = $(shell pwd)/bin
+CONTROLLER_GEN = $(GOBIN)/controller-gen
+KUSTOMIZE     = $(GOBIN)/kustomize
+
+controller-gen: ## Download controller-gen locally if necessary.
+	$(call go-install-if-not-present,$(CONTROLLER_GEN),sigs.k8s.io/controller-tools/cmd/controller-gen@v0.17.3)
+
+kustomize: ## Download kustomize locally if necessary.
+	$(call go-install-if-not-present,$(KUSTOMIZE),sigs.k8s.io/kustomize/kustomize/v5@v5.4.3)
+
+# Check if some changes exist in the workspace (e.g. after `make generate manifests`)
+check-local-changes:
+	@ [[ "$$(git status --porcelain)" == "" ]] \
+		|| ( echo -e "\nError: dirty local changes"; git status --porcelain; git --no-pager diff; exit 1 )
+
+define go-install-if-not-present
+@[ -f $(1) ] || $(call go-install-tool,$1,$2)
+endef
+
+define go-install-tool
+{ \
+set -e ;\
+TMP_DIR=$$(mktemp -d) ;\
+cd $$TMP_DIR ;\
+go mod init tmp ;\
+echo "Downloading $(2)" ;\
+GOBIN=$$(dirname $(1)) go install $(2) ;\
+rm -rf $$TMP_DIR ;\
+}
+endef

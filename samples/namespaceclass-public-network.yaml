@@ -1,0 +1,16 @@
+# NamespaceClass: public-network
+# Intended for workloads that must be reachable from the public internet.
+# Allows unrestricted ingress and egress from/to any IP address.
+apiVersion: bobbyho.io/v1
+kind: NamespaceClass
+metadata:
+  name: public-network
+spec:
+  security:
+    networkRules:
+      - ingress:
+          - "0.0.0.0/0"   # all IPv4
+          - "::/0"         # all IPv6
+        egress:
+          - "0.0.0.0/0"
+          - "::/0"

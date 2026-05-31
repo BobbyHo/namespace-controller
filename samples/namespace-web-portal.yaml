@@ -1,0 +1,9 @@
+# Namespace: web-portal
+# A public-facing service — opts into the public-network class so the
+# controller creates a NetworkPolicy allowing traffic from anywhere.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: web-portal
+  labels:
+    namespaceclass.bobbyho.io/name: public-network

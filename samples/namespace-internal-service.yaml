@@ -1,0 +1,10 @@
+# Namespace: internal-service
+# A backend service only accessible from the corporate network or VPN —
+# opts into the internal-network class to restrict ingress and egress
+# to private RFC-1918 address ranges.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: internal-service
+  labels:
+    namespaceclass.bobbyho.io/name: internal-network

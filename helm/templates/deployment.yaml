@@ -1,0 +1,62 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ include "namespace-controller.name" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "namespace-controller.labels" . | nindent 4 }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "namespace-controller.name" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "namespace-controller.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "namespace-controller.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+      labels:
+        {{- include "namespace-controller.labels" . | nindent 8 }}
+    spec:
+      serviceAccountName: {{ include "namespace-controller.name" . }}
+      securityContext:
+        runAsNonRoot: true
+      terminationGracePeriodSeconds: 10
+      containers:
+        - name: manager
+          image: {{ include "namespace-controller.image" . | quote }}
+          args:
+            - --metrics-bind-address={{ .Values.config.metricsAddr }}
+            - --health-probe-bind-address={{ .Values.config.healthProbeAddr }}
+            - --leader-elect={{ .Values.config.leaderElect }}
+            - --zap-log-level={{ .Values.config.zapLogLevel }}
+            - --zap-devel={{ .Values.config.zapDevel }}
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8081
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8081
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            limits:
+              cpu: {{ .Values.resources.limits.cpu | quote }}
+              memory: {{ .Values.resources.limits.memory | quote }}
+            requests:
+              cpu: {{ .Values.resources.requests.cpu | quote }}
+              memory: {{ .Values.resources.requests.memory | quote }}
+          securityContext:
+            allowPrivilegeEscalation: false

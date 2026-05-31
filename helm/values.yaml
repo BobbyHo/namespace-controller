@@ -1,0 +1,28 @@
+image:
+  # repository should be overridden to match your Docker registry and org,
+  # e.g. docker.io/myuser/namespace-controller or 123456789.dkr.ecr.us-east-1.amazonaws.com/namespace-controller
+  repository: ghcr.io/bobbyho/namespace-controller
+  # tag defaults to Chart.AppVersion when empty
+  tag: ""
+
+replicaCount: 1
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 128Mi
+  requests:
+    cpu: 10m
+    memory: 64Mi
+
+config:
+  # metricsAddr is the address the metrics endpoint binds to.
+  metricsAddr: ":8080"
+  # healthProbeAddr is the address the health probe endpoint binds to.
+  healthProbeAddr: ":8081"
+  # leaderElect enables leader election so only one replica is active at a time.
+  leaderElect: true
+  # zapLogLevel sets the log verbosity (debug, info, warn, error).
+  zapLogLevel: "info"
+  # zapDevel enables development-mode logging (human-readable, stacktraces on warn+).
+  zapDevel: false

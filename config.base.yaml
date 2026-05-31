@@ -1,0 +1,21 @@
+# --------------------------------------------------------- #
+#  DEVELOPMENT CONFIG — DO NOT USE IN PRODUCTION             #
+# --------------------------------------------------------- #
+# These values are reflected in the `make run` Makefile      #
+# variables. Update both places if you change a default.     #
+# --------------------------------------------------------- #
+
+# Bind address for the Prometheus metrics endpoint.
+metrics-bind-address: ":8080"
+
+# Bind address for the liveness/readiness health probes.
+health-probe-bind-address: ":8081"
+
+# Leader election — disable locally; only one instance runs against the kind cluster.
+leader-elect: false
+
+# Logging — zap options (see --help for all flags).
+# zap-devel enables human-readable console output instead of JSON.
+# zap-log-level accepts: debug, info, error, or an integer (higher = more verbose).
+zap-devel: true
+zap-log-level: "debug"

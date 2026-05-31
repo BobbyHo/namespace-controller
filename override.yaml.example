@@ -1,0 +1,20 @@
+# Copy this file to override.yaml and fill in your values.
+# override.yaml is gitignored so it stays local to your machine.
+#
+# These values are loaded automatically by make — no need to pass them
+# on the command line every time. Command-line arguments still take
+# precedence if both are provided.
+
+# REGISTRY is the Docker registry and org prefix.
+# Examples:
+#   ghcr.io/your-github-username
+#   docker.io/your-dockerhub-username
+#   123456789.dkr.ecr.us-east-1.amazonaws.com
+REGISTRY: ghcr.io/your-username
+
+# IMAGE_NAME is the image name within the registry (rarely needs changing).
+IMAGE_NAME: namespace-controller
+
+# IMAGE_TAG is the tag to build and push.
+# If omitted, defaults to the output of `git describe --tags --always --dirty`.
+IMAGE_TAG: v0.1.0
