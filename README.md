@@ -180,7 +180,17 @@ make docker-build docker-push \
   IMAGE_TAG=v0.1.0
 ```
 
-**3. Deploy**
+**3. Install the CRD (if not already installed)**
+
+The Helm chart bundles the CRD and installs it as part of `make deploy`. If you are deploying for the first time on a fresh cluster the CRD will be created automatically. However, if the cluster already has a copy of the CRD installed outside of Helm (e.g. from a previous `make install-crds` run), `make deploy` handles the adoption automatically.
+
+If you want to install only the CRD without deploying the controller:
+
+```bash
+make install-crds
+```
+
+**4. Deploy**
 
 ```bash
 make deploy \
@@ -198,7 +208,7 @@ make deploy \
   IMAGE_TAG=v0.1.0
 ```
 
-**4. Verify**
+**5. Verify**
 
 ```bash
 kubectl get pods -n namespace-controller
@@ -206,13 +216,13 @@ kubectl logs -n namespace-controller \
   -l app.kubernetes.io/name=namespace-controller -f
 ```
 
-**5. Force a pod restart (same image tag)**
+**6. Force a pod restart (same image tag)**
 
 ```bash
 make deploy IMAGE_TAG=v0.1.0 FORCE=true
 ```
 
-**6. Apply sample resources**
+**7. Apply sample resources**
 
 ```bash
 kubectl apply -f samples/namespaceclass-public-network.yaml
@@ -220,7 +230,7 @@ kubectl apply -f samples/namespace-web-portal.yaml
 kubectl get networkpolicy -n web-portal
 ```
 
-**7. Tear down**
+**8. Tear down**
 
 ```bash
 make undeploy
